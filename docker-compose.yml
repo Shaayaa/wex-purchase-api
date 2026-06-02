@@ -1,0 +1,56 @@
+version: "3.9"
+
+# ============================================================
+# Local development stack:
+#   - app:      Spring Boot service (built from Dockerfile)
+#   - postgres: PostgreSQL 15 database
+# ============================================================
+
+services:
+
+  # ---- PostgreSQL ----
+  postgres:
+    image: postgres:15-alpine
+    container_name: transactions-postgres
+    environment:
+      POSTGRES_DB: transactions_db
+      POSTGRES_USER: wex_user
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-devpassword123}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wex_user -d transactions_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ---- Spring Boot Application ----
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: transactions-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DATABASE_URL: jdbc:postgresql://postgres:5432/transactions_db
+      DATABASE_USERNAME: wex_user
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:-devpassword123}
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 40s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
