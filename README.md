@@ -53,3 +53,33 @@ To run all unit and integration tests, execute:
 ```bash
 ./mvnw test
 ```
+
+## Manual API Testing Examples
+
+Here are a couple of quick `curl` commands to manually test the API once it's running.
+
+### 1. Create a New Purchase Transaction (POST)
+
+Let's add a new purchase. This will return the transaction's ID.
+
+```bash
+curl -X POST http://localhost:8080/api/v1/purchases \
+-H "Content-Type: application/json" \
+-d '{
+  "description": "Office supplies",
+  "transactionDate": "2024-03-15",
+  "purchaseAmount": 149.99
+}'
+```
+
+*(You'll get a JSON response with the new transaction's UUID. Copy that ID for the next step!)*
+
+### 2. Retrieve and Convert a Purchase Transaction (GET)
+
+Now, let's fetch that transaction and see its value in Canadian Dollars. Remember to replace `YOUR_TRANSACTION_ID` with the ID you got from the POST request.
+
+```bash
+curl -X GET "http://localhost:8080/api/v1/purchases/YOUR_TRANSACTION_ID?currency=Canada-Dollar"
+```
+
+*(This will show you the original USD amount, the exchange rate used, and the converted amount in Canadian Dollars.)*
