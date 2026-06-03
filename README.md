@@ -66,9 +66,9 @@ Let's add a new purchase. This will return the transaction's ID.
 curl -X POST http://localhost:8080/api/v1/purchases \
 -H "Content-Type: application/json" \
 -d '{
-  "description": "Office supplies",
-  "transactionDate": "2024-03-15",
-  "purchaseAmount": 149.99
+  "description": "Example Purchase",
+  "transactionDate": "2026-06-01",
+  "purchaseAmount": 55
 }'
 ```
 
